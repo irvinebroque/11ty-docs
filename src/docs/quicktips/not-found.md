@@ -41,6 +41,7 @@ There is no step two if you’re using one of the following hosts (a `404.html` 
 - [GitHub Pages](https://help.github.com/articles/creating-a-custom-404-page-for-your-github-pages-site/)
 - [GitLab Pages](https://docs.gitlab.com/ee/user/project/pages/introduction.html#custom-error-codes-pages)
 - [Netlify](https://www.netlify.com/docs/redirects/#custom-404)
+- [Cloudflare Workers](https://developers.cloudflare.com/workers/static-assets/routing/static-site-generation/#custom-404-pages) _(requires `assets: { notFoundHandling: "404-page" }` in [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/))_
 - [Cloudflare Pages](https://developers.cloudflare.com/pages/platform/serving-pages/#not-found-behavior)
 - [Vercel](https://vercel.com/guides/custom-404-page#static-site-generator-ssg)
 
