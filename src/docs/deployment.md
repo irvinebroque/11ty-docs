@@ -5,6 +5,10 @@ eleventyNavigation:
   title: "Deployment & Hosting"
   order: 1
 hosts:
+  - name: Cloudflare Workers
+    url: https://developers.cloudflare.com/workers/static-assets/
+    iconUrl: https://www.cloudflare.com/
+    screenshotSize: medium
   - name: Cloudflare Pages
     url: https://pages.cloudflare.com/
     iconUrl: https://www.cloudflare.com/
@@ -67,6 +71,10 @@ classicHosts:
     url: https://neocities.org/
     screenshotSize: medium
     skipIcon: true
+  - name: Cloudflare CLI (cf)
+    url: https://developers.cloudflare.com/cf/
+    iconUrl: https://www.cloudflare.com/
+    screenshotSize: medium
   - name: Cloudflare Direct Upload
     url: https://developers.cloudflare.com/pages/get-started/direct-upload/#drag-and-drop
     screenshotSize: medium
@@ -158,6 +166,7 @@ The `.cache` folder is used by the [Eleventy Fetch plugin](/docs/plugins/fetch/)
 
 Some Jamstack providers have additional features to persist this folder between builds, re-useing the cache and speeding up build times. Here are a few of these:
 
+- [**Cloudflare Workers**](https://developers.cloudflare.com/workers/ci-cd/builds/build-caching/#frameworks): automatically caches the `.cache` folder for Eleventy projects when build caching is enabled in [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/).
 - [**Cloudflare Pages**](https://developers.cloudflare.com/pages/configuration/build-caching/#frameworks): now preserves the `.cache` folder by default! _(shipped April 2024)_
 - **Vercel**: zero-configuration support (when the [Eleventy framework is detected](https://vercel.com/docs/deployments/configure-a-build#framework-preset), [source](https://github.com/vercel/vercel/blob/20237d4f7b55b0697b57db15636c11204cb0dc39/packages/frameworks/src/frameworks.ts#L363)).
 - **GitHub Pages**: use the [`cache` action](https://docs.github.com/en/actions/using-workflows/caching-dependencies-to-speed-up-workflows#using-the-cache-action). [Mini-tutorial included below](#deploy-an-eleventy-project-to-git-hub-pages).
@@ -173,6 +182,52 @@ Additionally, _if_ you’re writing your [Eleventy Image output](/docs/plugins/i
 - [**CloudCannon** Tutorial on YouTube](https://www.youtube.com/watch?v=ULwVlFMth1U) _({{ "2023-10-23" | newsDate("yyyy") }})_
 
 ## Mini-Tutorials
+
+### Deploy an Eleventy project to Cloudflare Workers
+
+Deploy Eleventy’s static `_site` output to [Cloudflare Workers](https://developers.cloudflare.com/workers/static-assets/) using the [`cf` CLI](https://developers.cloudflare.com/cf/) or [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/).
+
+1. Install the [`cf` CLI](https://developers.cloudflare.com/cf/) and sign in (or run commands with `npx cf`):
+
+```bash
+npm install --global cf
+cf auth login
+```
+
+2. Run `cf init .` in your Eleventy project directory. `cf` automatically detects Eleventy’s `_site` output directory, generates [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/), and adds `dev` and `deploy` scripts to your `package.json`:
+
+```bash
+cf init .
+```
+
+3. Build your Eleventy site, preview locally with `cf dev`, and deploy:
+
+```bash
+npx @11ty/eleventy
+cf deploy
+```
+
+You can also skip `cf init .` and deploy a built `_site` directory directly with `cf deploy ./_site`.
+
+If your site includes a [custom `404.html` page](/docs/quicktips/not-found/) in `_site/404.html`, add `assets.notFoundHandling` to the generated `cloudflare.config.ts` (requires `"type": "module"` in `package.json`):
+
+{% codetitle "cloudflare.config.ts" %}
+
+```ts
+import { defineConfig } from "cf/config";
+
+export default defineConfig({
+	worker: {
+		name: "my-eleventy-site",
+		compatibilityDate: "2026-01-01",
+		assets: {
+			notFoundHandling: "404-page",
+		},
+	},
+});
+```
+
+To deploy automatically on push from GitHub or GitLab, connect your repository with [Cloudflare Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/) (which also auto-configures repositories without a config file).
 
 ### Deploy an Eleventy project to GitHub pages
 
