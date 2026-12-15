@@ -187,29 +187,23 @@ Additionally, _if_ you’re writing your [Eleventy Image output](/docs/plugins/i
 
 Deploy Eleventy’s static `_site` output to [Cloudflare Workers](https://developers.cloudflare.com/workers/static-assets/) using the [`cf` CLI](https://developers.cloudflare.com/cf/) or [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/).
 
-1. Install the [`cf` CLI](https://developers.cloudflare.com/cf/) and sign in (or run commands with `npx cf`):
+1. Install the [`cf` CLI](https://developers.cloudflare.com/cf/) using a current Node.js LTS release and sign in (or run commands with `npx cf@latest`):
 
 ```bash
-npm install --global cf
+npm install --global cf@latest
 cf auth login
 ```
 
-2. Run `cf init .` in your Eleventy project directory. `cf` automatically detects Eleventy’s `_site` output directory, generates [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/), and adds `dev` and `deploy` scripts to your `package.json`:
-
-```bash
-cf init .
-```
-
-3. Build your Eleventy site, preview locally with `cf dev`, and deploy:
+2. Build your Eleventy site and deploy its static output directly. No `cf init` step is needed:
 
 ```bash
 npx @11ty/eleventy
-cf deploy
+cf deploy ./_site
 ```
 
-You can also skip `cf init .` and deploy a built `_site` directory directly with `cf deploy ./_site`.
+For a local preview, use `npx @11ty/eleventy --serve`.
 
-If your site includes a [custom `404.html` page](/docs/quicktips/not-found/) in `_site/404.html`, add `assets.notFoundHandling` to the generated `cloudflare.config.ts` (requires `"type": "module"` in `package.json`):
+If your site includes a [custom `404.html` page](/docs/quicktips/not-found/) in `_site/404.html`, install `cf` as a development dependency (`npm install --save-dev cf@latest`) and set `worker.assets.notFoundHandling` in [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/):
 
 {% codetitle "cloudflare.config.ts" %}
 
@@ -227,7 +221,7 @@ export default defineConfig({
 });
 ```
 
-To deploy automatically on push from GitHub or GitLab, connect your repository with [Cloudflare Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/) (which also auto-configures repositories without a config file).
+To deploy automatically on push from GitHub or GitLab, connect your repository with [Cloudflare Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/) and use `npx @11ty/eleventy` as the build command and `npx cf deploy ./_site` as the deploy command if `cf` is installed locally. Otherwise use `npx cf@latest deploy ./_site`.
 
 ### Deploy an Eleventy project to GitHub pages
 
